@@ -5,17 +5,11 @@ body:
   - type: markdown
     attributes:
       value: "Public report. Please omit personal details, local paths, private logs and client material. A short report is enough."
-  - type: dropdown
+  - type: input
     id: result
     attributes:
       label: How far did you get?
-      default: null
-      options:
-        - Both clips exported with readable captions
-        - Exported but captions looked wrong
-        - One or more exports failed
-        - Blocked during download or setup
-        - Other
+      description: Tell us whether setup worked and how many videos exported with readable captions.
     validations:
       required: true
   - type: input
