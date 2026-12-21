@@ -43,6 +43,14 @@ class Exports(unittest.TestCase):
             export(audio, "extract")
         self.assertFalse(list(audio.parent.glob("*-extract.srt")))
 
+    def test_style_requires_matching_srt(self):
+        original = self.clip.read_bytes()
+        self.clip.with_suffix(".srt").unlink()
+        with self.assertRaisesRegex(ValueError, r"matching \.srt"):
+            export(self.clip, "style", "gold")
+        self.assertFalse(self.clip.with_name("sample video-gold.mp4").exists())
+        self.assertEqual(self.clip.read_bytes(), original)
+
     def test_styles(self):
         frames = set()
         for style in ("classic", "gold", "box"):
