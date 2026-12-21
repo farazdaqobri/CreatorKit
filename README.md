@@ -48,6 +48,16 @@ Results such as clip-gold.mp4 appear next to the original. Two files with the
 same stem can conflict. Rename one first. A failed job does not stop later jobs.
 The command line returns a nonzero exit code if any job fails.
 
+## Troubleshooting caption exports on Windows
+
+If a caption export fails, check the FFmpeg on PATH in PowerShell:
+
+    ffmpeg -hide_banner -filters | Select-String '^\s*\S+\s+subtitles\s'
+
+A line containing `subtitles` in the filter name means the filter is available. This check does not guarantee every export will succeed.
+
+If PowerShell cannot find `ffmpeg`, install a full build from the [FFmpeg download page](https://ffmpeg.org/download.html), add its `bin` directory to PATH, and open a new PowerShell window. If the command runs but shows no line, use a build with libass enabled and retry. Restart CreatorKit after changing PATH so it can see the updated environment.
+
 ## Development
 
 See [Contributing](CONTRIBUTING.md) for tests and build instructions.
