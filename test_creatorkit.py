@@ -51,6 +51,18 @@ class Exports(unittest.TestCase):
                        str(video), "-frames:v", "1", "-f", "md5", "-"]))
         self.assertEqual(len(frames), 3)
 
+    def test_style_option_between_input_files(self):
+        import sys
+        second = self.clip.with_name("second clip.mkv")
+        second.write_bytes(self.clip.read_bytes())
+        second.with_suffix(".srt").write_bytes(self.clip.with_suffix(".srt").read_bytes())
+        result = subprocess.run([sys.executable, str(Path(__file__).with_name("creatorkit.py")),
+                                 "style", str(self.clip), "--style", "gold", str(second)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for clip in (self.clip, second):
+            self.assertGreater(clip.with_name(clip.stem + "-gold.mp4").stat().st_size, 0)
+
     def test_batch_continues(self):
         import sys
         result = subprocess.run([sys.executable, str(Path(__file__).with_name("creatorkit.py")),

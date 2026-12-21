@@ -225,7 +225,7 @@ if __name__ == "__main__":
         parser.add_argument("mode", nargs="?", choices=MODES)
         parser.add_argument("files", nargs="*")
         parser.add_argument("--style", choices=STYLES, default="classic")
-        options = parser.parse_args()
+        options = parser.parse_intermixed_args()
         if not options.mode:
             desktop()
         elif not options.files:
