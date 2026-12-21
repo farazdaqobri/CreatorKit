@@ -1,0 +1,44 @@
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from creatorkit import export, timestamp
+
+
+class Exports(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.clip = Path(folder.name) / "sample video.mkv"
+        subs = self.clip.with_suffix(".srt")
+        subs.write_text("1\n00:00:00,000 --> 00:00:00,800\nCreatorKit\n\n")
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "testsrc2=size=160x120:duration=1", "-f", "lavfi", "-i",
+                        "sine=duration=1", "-i", str(subs), "-c:s", "srt", str(self.clip)],
+                       check=True)
+
+    def test_formats(self):
+        for mode, codec in [("compact", "h264"), ("webm", "vp9"),
+                            ("mp3", "mp3"), ("wav", "pcm_s16le")]:
+            with self.subTest(mode=mode):
+                result = export(self.clip, mode)
+                info = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+                                                "stream=codec_name", str(result)], text=True)
+                self.assertIn("codec_name=" + codec, info)
+
+    def test_subtitles(self):
+        self.assertIn("CreatorKit", export(self.clip, "extract").read_text())
+        self.assertEqual(timestamp(3599.9999), "01:00:00,000")
+
+    def test_no_overwrite(self):
+        dest = export(self.clip, "mp3")
+        before = dest.read_bytes()
+        with self.assertRaises(FileExistsError):
+            export(self.clip, "mp3")
+        self.assertEqual(before, dest.read_bytes())
+
+    def test_missing_track(self):
+        audio = export(self.clip, "wav")
+        with self.assertRaises(RuntimeError):
+            export(audio, "extract")
+        self.assertFalse(list(audio.parent.glob("*-extract.srt")))
