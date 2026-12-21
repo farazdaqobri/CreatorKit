@@ -27,7 +27,14 @@ def transcribe(source, target):
     except ImportError:
         raise RuntimeError("For automatic captions install faster-whisper. See README.") from None
     model = WhisperModel("tiny", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(source), beam_size=1)
+    import numpy as np
+    audio = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-i", str(source), "-map", "0:a:0",
+         "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"],
+        capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if audio.returncode:
+        raise RuntimeError(audio.stderr.decode(errors="replace")[-600:])
+    segments, _ = model.transcribe(np.frombuffer(audio.stdout, dtype="<f4"), beam_size=1)
     with target.open("w", encoding="utf-8") as stream:
         for i, segment in enumerate(segments, 1):
             stream.write(f"{i}\n{timestamp(segment.start)} --> {timestamp(segment.end)}\n"
@@ -130,3 +137,4 @@ if __name__ == "__main__":
             print(export(options.file, options.mode))
         except Exception as error:
             parser.exit(1, str(error) + "\n")
+
