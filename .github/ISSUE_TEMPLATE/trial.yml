@@ -1,0 +1,31 @@
+name: Sample export result
+description: Tell us what worked or where you got stuck, including during setup.
+title: "[Trial] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public report. Please omit personal details, local paths, private logs and client material. A short report is enough."
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - Both clips exported with readable captions
+        - Exported but captions looked wrong
+        - One or more exports failed
+        - Blocked during download or setup
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and build
+      placeholder: Windows 11, v0.2.0 executable or Python source
+  - type: textarea
+    id: observation
+    attributes:
+      label: What happened, or what would you change first?
+      description: If something failed, tell us the step and any short, sanitized error message.
+    validations:
+      required: true

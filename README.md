@@ -6,6 +6,10 @@ Batch video compression, audio conversion and styled subtitle exports on your co
 No account required. Choose files, then select **Export queue**. Jobs run one at a time.
 Check the results before closing the window. Existing exports are never replaced.
 
+**First time here?** [Try two sample clips](examples/README.md) and [report what worked or got in the way](https://github.com/farazdaqobri/CreatorKit/issues/new?template=trial.yml). No personal footage needed.
+
+**Want to contribute?** Browse [beginner-friendly issues](https://github.com/farazdaqobri/CreatorKit/labels/good%20first%20issue) and read the [test guide](CONTRIBUTING.md).
+
 | Queue | Completed |
 |---|---|
 | ![Three videos queued](docs/queue.png) | ![Three successful exports](docs/complete.png) |
