@@ -9,6 +9,7 @@ body:
     id: result
     attributes:
       label: How far did you get?
+      default: null
       options:
         - Both clips exported with readable captions
         - Exported but captions looked wrong
