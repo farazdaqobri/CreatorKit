@@ -1,55 +1,51 @@
 # CreatorKit
 
-A small desktop tool and command line for local video, audio and subtitle exports.
-No account or cloud media upload required.
+[Website and video demo](https://farazdaqobri.github.io/CreatorKit/) · [Windows release](https://github.com/farazdaqobri/CreatorKit/releases/latest) · [Feedback](https://github.com/farazdaqobri/CreatorKit/issues/new/choose)
 
-## Quick start
+Batch video compression, audio conversion and styled subtitle exports on your computer.
+No account required. Choose files, then select **Export queue**. Jobs run one at a time.
+Check the results before closing the window. Existing exports are never replaced.
 
-Install Python 3.10+ with Tk and a full FFmpeg build with ffprobe on PATH.
-On Windows, double-click **Launch-CreatorKit.pyw** or run:
+| Queue | Completed |
+|---|---|
+| ![Three videos queued](docs/queue.png) | ![Three successful exports](docs/complete.png) |
 
-    python creatorkit.py
+## Install
 
-Choose an export type, then choose a file. The output appears beside the
-original. For example, compact turns "demo.mov" into "demo-compact.mp4".
-Rename an existing export before repeating a job. Keep the window open
-until the saved path appears.
+Install a full [FFmpeg](https://ffmpeg.org/download.html) build with libass, x264,
+VP9 and ffprobe on PATH. Verify with `ffmpeg -version`.
 
-| Mode | Output |
-| --- | --- |
-| compact | H.264 MP4 with AAC audio when available. File size varies. |
-| webm | VP9 video with optional Opus audio |
-| mp3 | 192 kbps audio |
-| wav | 16-bit PCM audio |
-| extract | First embedded text subtitle track as SRT |
-| captions | Generate SRT from speech using multilingual Whisper tiny |
+- Windows x64: download CreatorKit.exe from Releases. It is unsigned. Verify its SHA-256
+  against the release checksum. This build excludes automatic speech recognition.
+- Python 3.10+ with Tk: run `python creatorkit.py` or open Launch-CreatorKit.pyw.
+  For speech recognition run `python -m pip install faster-whisper`.
+  The first transcription downloads Whisper tiny. Audio is decoded in memory.
+  Start with short clips and review generated captions before delivery.
 
-## Automatic captions
+## Examples
 
-Install the optional package in the same Python environment:
-
-    python -m pip install faster-whisper
-    python creatorkit.py captions "interview.mp4"
-
-The first run needs internet to download model weights from Hugging Face.
-Speech recognition runs locally on CPU. Review names and timing before delivery.
-Image subtitles need OCR and cannot be converted by extract.
-
-## Command line
-
-    python creatorkit.py compact "client preview.mov"
-    python creatorkit.py mp3 "interview.mp4"
+    python creatorkit.py compact "first clip.mov" second.mp4
+    python creatorkit.py captions interview.mp4
+    python creatorkit.py style interview.mp4 --style gold
     python creatorkit.py --help
 
-## Contributing
+| Mode | Output |
+|---|---|
+| compact | H.264 MP4 with AAC if present. Size may increase on already compressed files. |
+| webm | VP9 video with optional Opus |
+| mp3 / wav | 192 kbps MP3 or 16-bit PCM WAV |
+| extract | First embedded text subtitle track to SRT |
+| captions | Speech to SRT, Python version only |
+| style | MP4 with permanent classic, gold or box captions |
 
-Run python -m unittest -v from the project folder. Tests generate a synthetic
-clip with FFmpeg and check codecs, subtitle extraction and file protection.
-When reporting bugs include the export mode, OS, FFmpeg version and sanitized
-error. Keep client footage and private file paths out of issues.
+For clip.mp4, style uses the first existing file in this order:
+clip.srt, clip-captions.srt, clip-extract.srt. Use UTF-8 text.
+Results such as clip-gold.mp4 appear next to the original. Two files with the
+same stem can conflict. Rename one first. A failed job does not stop later jobs.
+The command line returns a nonzero exit code if any job fails.
 
-## License
+## Development
 
-MIT for CreatorKit. FFmpeg and optional model dependencies are installed separately
-and remain under their own licenses.
-
+See [Contributing](CONTRIBUTING.md) for tests and build instructions.
+MIT for CreatorKit. FFmpeg, Python runtime components and model dependencies
+retain their respective licenses.

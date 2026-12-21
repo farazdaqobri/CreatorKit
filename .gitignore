@@ -8,3 +8,6 @@ __pycache__/
 *.srt
 *.webm
 .env
+dist/
+build/
+*.spec

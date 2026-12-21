@@ -42,3 +42,18 @@ class Exports(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             export(audio, "extract")
         self.assertFalse(list(audio.parent.glob("*-extract.srt")))
+
+    def test_styles(self):
+        frames = set()
+        for style in ("classic", "gold", "box"):
+            video = export(self.clip, "style", style)
+            frames.add(subprocess.check_output(["ffmpeg", "-v", "error", "-i",
+                       str(video), "-frames:v", "1", "-f", "md5", "-"]))
+        self.assertEqual(len(frames), 3)
+
+    def test_batch_continues(self):
+        import sys
+        result = subprocess.run([sys.executable, str(Path(__file__).with_name("creatorkit.py")),
+                                 "compact", str(self.clip.with_suffix(".missing")), str(self.clip)])
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(self.clip.with_name("sample video-compact.mp4").is_file())
